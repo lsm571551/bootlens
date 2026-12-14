@@ -1,0 +1,46 @@
+# QNX SDP 8.0 - Raspberry Pi 5 reference image (clean boot sequence)
+#
+# Host toolchain: QNX SDP 8.0 (qnx800), aarch64le target.
+#   source ~/qnx800/qnxsdp-env.sh
+#   mkifs -v rpi5.build rpi5.ifs
+#
+# Every resource manager is backgrounded, every consumer waits for its device,
+# and every process states its priority.
+
+[image=0x80000]
+[ram=0x0,64m]
+
+[virtual=aarch64le,elf +compress] .boot = {
+    startup-rpi5 -W -P 4
+    PATH=/proc/boot:/sbin:/bin:/usr/bin:/usr/sbin
+    LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib:/lib/dll
+    procnto-smp-instr -v
+}
+
+[+script] .script = {
+    SYSNAME=nto
+    TERM=qansi
+    procmgr_symlink ../../proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+
+    [pri=12] slogger2 &
+    [pri=12] pipe &
+    [pri=14] devc-serpl011 -b115200 -c174974400 -e -F -u1 0x21c0000,64 &
+    waitfor /dev/ser1 4
+    reopen /dev/ser1
+
+    [pri=13] devc-con-hid -n4 &
+    waitfor /dev/con1 4
+
+    [pri=20] telemetry-service -p /dev/ser1 -c /dev/con1 &
+}
+
+[type=link] /dev/console=/dev/ser1
+
+ldqnx-64.so.2
+libc.so
+libm.so
+[perms=755] slogger2
+[perms=755] pipe
+[perms=755] devc-serpl011
+[perms=755] devc-con-hid
+[perms=755] telemetry-service

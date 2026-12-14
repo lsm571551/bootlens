@@ -1,0 +1,37 @@
+# QNX SDP 8.0 - field unit image with the boot bugs BootLens was written for
+#
+# Ported from an older product line: the kernel name, the serial driver launch
+# and one missing waitfor all survived the port to 8.0.
+#
+#   source ~/qnx800/qnxsdp-env.sh
+#   mkifs -v telemetry.build telemetry.ifs
+
+[image=0x80000]
+[ram=0x100000,128m]
+
+[virtual=x86_64,elf] .boot = {
+    startup-x86_64 -W -P 2
+    PATH=/proc/boot:/sbin:/bin:/usr/bin
+    LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib:/lib/dll
+    procnto-instr -v
+}
+
+[+script] .script = {
+    display_msg "telemetry node booting"
+    slogger2 &
+
+    [pri=11] devc-ser8250 -u1 0x3f8,4 -u2 0x2f8,3 &
+    [pri=15] gps-bridge -d /dev/ser2 &
+
+    waitfor /dev/ser3 5
+    [pri=12 cpu=3] counters-service &
+    [pri=10] devc-con -n2
+}
+
+[perms=755] slogger2
+[perms=755] devc-ser8250
+[perms=755] gps-bridge
+[perms=755] counters-service
+[perms=755] devc-con
+libc.so
+libm.so

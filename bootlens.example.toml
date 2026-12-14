@@ -1,0 +1,50 @@
+# BootLens policy file
+# Copy to bootlens.toml next to your buildfile; BootLens picks it up
+# automatically, or pass --policy path.
+
+[general]
+# Exit 1 when a finding at this level (or worse) exists: error | warning | info | none
+fail_on = "warning"
+# Cores the image may run on; also used to validate [cpu=N] modifiers.
+# A -P option on the startup line overrides this.
+max_cpus = 4
+# QNX documents that procnto chooses the default priority and that it may
+# change between versions; require pri= on every launched process.
+require_explicit_priority = true
+# Treat a waitfor with no publisher as an error instead of a warning.
+strict_waitfor = false
+
+[timeline]
+# Fail the audit when the modelled script sequence exceeds this.
+budget_seconds = 5.0
+# Costs used by the model. Calibrate them from your own bench runs.
+spawn_cost = 0.01
+exec_cost = 0.05
+display_cost = 0.005
+default_latency = 0.05
+# A path waited for that only an unmodelled resource manager (io-pkt, fs-*,
+# screen, ...) could publish is assumed to appear, rather than burning the
+# full timeout. Set false to model the worst case.
+assume_unverifiable_ready = true
+
+[latency]
+# Per-driver time from launch to first successful stat() of its device node.
+"devc-ser*" = 0.35
+"devc-con*" = 0.25
+slogger2 = 0.02
+"devb-*" = 0.60
+
+[severity]
+# Downgrade or upgrade individual rules.
+# BL1038 = "info"
+
+[ignore]
+rules = []
+# Glob against the source path, e.g. ["*/third_party/*"]
+paths = []
+
+# Teach BootLens about a resource manager of your own: each name it publishes
+# becomes a waitfor target and a consumer dependency.
+# [[resources]]
+# command = "my-service"
+# publishes = ["/dev/myservice", "/dev/myservice/control"]

@@ -1,0 +1,20 @@
+# QNX SDP 8.0 - image split across a buildfile fragment and an external script
+#
+# Shows the two ways real projects keep buildfiles readable: [+include] for a
+# file list and [+script] pointing at a script next to the buildfile.
+#
+#   source ~/qnx800/qnxsdp-env.sh
+#   mkifs -v board.build board.ifs
+
+[image=0x80000]
+
+[virtual=aarch64le,elf] .boot = {
+    startup-board -W -P 4
+    PATH=/proc/boot:/sbin:/bin:/usr/bin
+    LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib
+    procnto-smp-instr -v
+}
+
+[+include] fragments/files.inc
+
+[+script] startup.sh

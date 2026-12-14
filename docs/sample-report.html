@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BootLens report — samples/field-bug/telemetry.build</title>
+<style>
+:root{--ink:#1d1e1a;--muted:#6f7068;--line:#e4e4dd;--paper:#fbfbf8;--card:#fff;
+--error:#b23a48;--warning:#b7791f;--info:#3d6b99;--ok:#4a7a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:40px 28px 80px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;
+border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+h1{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+margin:38px 0 12px;font-weight:600}
+.sub{color:var(--muted);font-size:13px}
+.score{display:flex;align-items:center;gap:14px}
+.grade{font-size:44px;font-weight:700;line-height:1}
+.grade.A{color:var(--ok)}.grade.B{color:#6b8e23}.grade.C{color:var(--warning)}
+.grade.D,.grade.F{color:var(--error)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.card .v{font-size:22px;font-weight:600;margin-top:2px}
+.headline{margin:18px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+background:var(--card);border-radius:0 8px 8px 0}
+.finding{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:16px 18px;margin-bottom:12px;border-left:4px solid var(--line)}
+.finding.error{border-left-color:var(--error)}
+.finding.warning{border-left-color:var(--warning)}
+.finding.info{border-left-color:var(--info)}
+.finding .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.finding .msg{font-weight:600}
+.badge{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;
+border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.badge.error{color:var(--error)}.badge.warning{color:var(--warning)}.badge.info{color:var(--info)}
+.loc{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--muted)}
+.detail{color:#3c3d37;margin:8px 0 0;font-size:14px}
+.hint{margin:10px 0 0;font-size:13px;color:var(--info)}
+.rule{font-size:12px;color:var(--muted);margin-top:8px}
+pre{background:#f4f4ef;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;margin:10px 0 0}
+pre .hit{background:#fff3cd;display:block;margin:0 -12px;padding:0 12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+td.mono,th.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.stall{color:var(--error)}
+.graph{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);
+font-size:12px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+background:#f0f0ea;padding:1px 5px;border-radius:4px}
+</style></head>
+<body><main>
+<header>
+  <div>
+    <h1>BootLens <span class="sub">QNX&nbsp;8.0 boot audit</span></h1>
+    <div class="sub">samples/field-bug/telemetry.build</div>
+    <div class="sub">target x86_64,elf · kernel procnto-instr · prefix /proc/boot ·
+      1 script file(s)</div>
+  </div>
+  <div class="score">
+    <div class="grade F">F</div>
+    <div><div class="sub">score</div><div class="grade F" style="font-size:26px">22</div></div>
+  </div>
+</header>
+
+<div class="headline">The startup script stops at '[pri=10] devc-con -n2' and never reaches the rest of the image</div>
+
+<h2>At a glance</h2>
+<div class="cards"><div class="card"><div class="k">Errors</div><div class="v">3</div></div><div class="card"><div class="k">Warnings</div><div class="v">4</div></div><div class="card"><div class="k">Notes</div><div class="v">1</div></div><div class="card"><div class="k">Script commands</div><div class="v">7</div></div><div class="card"><div class="k">Modelled completion</div><div class="v">5.04 s</div></div><div class="card"><div class="k">Image entries</div><div class="v">9</div></div></div>
+
+<h2>Boot sequence</h2>
+<div class="graph"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 328" width="100%" role="img" aria-label="Boot sequence graph"><style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}.muted{fill:#77786f;font-size:10px}.label{fill:#24251f;font-size:12px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}</style><rect width="980" height="328" fill="#ffffff"/><text x="16" y="26" class="label" font-size="14" font-weight="600">Boot sequence: publish / consume</text><text x="16" y="44" class="muted">solid = waitfor synchronised, dashed red = read without waiting</text><line x1="266.0" y1="56" x2="266.0" y2="310" stroke="#e7e7e2"/><text x="266.0" y="322" class="muted" text-anchor="middle">0.00s</text><line x1="437.5" y1="56" x2="437.5" y2="310" stroke="#e7e7e2"/><text x="437.5" y="322" class="muted" text-anchor="middle">1.26s</text><line x1="609.0" y1="56" x2="609.0" y2="310" stroke="#e7e7e2"/><text x="609.0" y="322" class="muted" text-anchor="middle">2.52s</text><line x1="780.5" y1="56" x2="780.5" y2="310" stroke="#e7e7e2"/><text x="780.5" y="322" class="muted" text-anchor="middle">3.78s</text><line x1="952.0" y1="56" x2="952.0" y2="310" stroke="#e7e7e2"/><text x="952.0" y="322" class="muted" text-anchor="middle">5.04s</text><rect x="6" y="52.0" width="4" height="26" rx="2" fill="#e09f3e"/><text x="16" y="63.0" class="mono">display_msg</text><text x="16" y="75.0" class="muted">line 20 · foreground</text><rect x="266.7" y="56.0" width="3.0" height="10" rx="5" fill="#4f7cac" opacity="0.85"/><rect x="6" y="86.0" width="4" height="26" rx="2" fill="#e09f3e"/><text x="16" y="97.0" class="mono">slogger2</text><text x="16" y="109.0" class="muted">line 21</text><rect x="266.7" y="90.0" width="3.0" height="10" rx="5" fill="#7fa650" opacity="0.85"/><text x="275.7" y="97.0" class="muted">/dev/slog2</text><text x="16" y="131.0" class="mono">devc-ser8250 [pri=11]</text><text x="16" y="143.0" class="muted">line 23</text><rect x="268.0" y="124.0" width="3.0" height="10" rx="5" fill="#7fa650" opacity="0.85"/><text x="277.0" y="131.0" class="muted">/dev/ser1, /dev/ser2</text><rect x="6" y="154.0" width="4" height="26" rx="2" fill="#d1495b"/><text x="16" y="165.0" class="mono">gps-bridge [pri=15]</text><text x="16" y="177.0" class="muted">line 24</text><rect x="269.4" y="158.0" width="3.0" height="10" rx="5" fill="#7fa650" opacity="0.85"/><rect x="6" y="188.0" width="4" height="26" rx="2" fill="#e09f3e"/><text x="16" y="199.0" class="mono">waitfor /dev/ser3</text><text x="16" y="211.0" class="muted">line 26 · foreground</text><rect x="950.6" y="192.0" width="3.0" height="10" rx="5" fill="#4f7cac" opacity="0.85"/><rect x="6" y="222.0" width="4" height="26" rx="2" fill="#e09f3e"/><text x="16" y="233.0" class="mono">counters-service [pri=12]</text><text x="16" y="245.0" class="muted">line 27</text><rect x="950.6" y="226.0" width="3.0" height="10" rx="5" fill="#7fa650" opacity="0.85"/><rect x="6" y="256.0" width="4" height="26" rx="2" fill="#d1495b"/><text x="16" y="267.0" class="mono">devc-con [pri=10]</text><text x="16" y="279.0" class="muted">line 28 · foreground</text><rect x="952.0" y="260.0" width="3.0" height="10" rx="5" fill="#8a8a83" opacity="0.85"/><text x="961.0" y="267.0" class="muted">/dev/con1, /dev/con2</text><path d="M 269.4 128.0 C 299.4 149.0, 239.4 149.0, 269.4 162.0" fill="none" stroke="#d1495b" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.75"/><text x="269.4" y="146.0" class="muted" text-anchor="middle" fill="#d1495b">/dev/ser2</text></svg></div>
+
+<h2>Findings (8)</h2>
+<article class="finding error"><div class="top"><span class="msg">Bootstrap names 'procnto-instr', but QNX SDP 8.0 only ships procnto-smp-instr</span><span class="badge error">error</span></div><div class="loc">samples/field-bug/telemetry.build:12</div><p class="detail">The 8.0 Building Embedded Systems guide states that the only variant of the kernel and process manager has the full name procnto-smp-instr.</p><p class="hint">Use procnto-smp-instr.</p><pre>  10  [ram=0x100000,128m]
+  11  
+<span class="hit">  12  [virtual=x86_64,elf] .boot = {</span>
+  13      startup-x86_64 -W -P 2
+  14      PATH=/proc/boot:/sbin:/bin:/usr/bin</pre><div class="rule">Rule BL1002 · Kernel is not procnto-smp-instr · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_bootstrap.html">QNX SDP 8.0 reference</a></div></article>
+<article class="finding error"><div class="top"><span class="msg">gps-bridge uses /dev/ser2 with no waitfor after devc-ser8250 started</span><span class="badge error">error</span></div><div class="loc">samples/field-bug/telemetry.build:24</div><p class="detail">devc-ser8250 was started in the background at line 23. Nothing synchronises the two, so this command can run before the driver has registered /dev/ser2 -- the race the QNX documentation warns about.</p><p class="hint">Insert 'waitfor /dev/ser2' immediately before this line.</p><pre>  22  
+  23      [pri=11] devc-ser8250 -u1 0x3f8,4 -u2 0x2f8,3 &amp;
+<span class="hit">  24      [pri=15] gps-bridge -d /dev/ser2 &amp;</span>
+  25  
+  26      waitfor /dev/ser3 5</pre><div class="rule">Rule BL1020 · Consumer starts before its driver is ready · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_sysconf.html">QNX SDP 8.0 reference</a></div></article>
+<article class="finding error"><div class="top"><span class="msg">devc-con runs in the foreground and never returns</span><span class="badge error">error</span></div><div class="loc">samples/field-bug/telemetry.build:28</div><p class="detail">This is a console driver (devc-con*). The script blocks here, so nothing after this line runs.</p><p class="hint">Append ' &amp;' so the resource manager runs in the background.</p><pre>  26      waitfor /dev/ser3 5
+  27      [pri=12 cpu=3] counters-service &amp;
+<span class="hit">  28      [pri=10] devc-con -n2</span>
+  29  }
+  30  </pre><div class="rule">Rule BL1010 · Resource manager launched in the foreground · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_script.html">QNX SDP 8.0 reference</a></div></article>
+<article class="finding warning"><div class="top"><span class="msg">1 display_msg call runs before reopen</span><span class="badge warning">warning</span></div><div class="loc">samples/field-bug/telemetry.build:20</div><p class="detail">Until reopen redirects stdio, programs write to /dev/text. The kernel emits that through its debug callout with interrupts disabled, which the documentation flags as a non-trivial interrupt-latency cost.</p><p class="hint">Start the console driver earlier and reopen /dev/serN or /dev/con1 before the first message, or keep boot messages short.</p><pre>  18  
+  19  [+script] .script = {
+<span class="hit">  20      display_msg "telemetry node booting"</span>
+  21      slogger2 &amp;
+  22  </pre><div class="rule">Rule BL1023 · Console output before reopen · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_script.html">QNX SDP 8.0 reference</a></div></article>
+<article class="finding warning"><div class="top"><span class="msg">slogger2 has no [pri=] modifier</span><span class="badge warning">warning</span></div><div class="loc">samples/field-bug/telemetry.build:21</div><p class="detail">The default priority and policy are set by procnto and may change between versions, so the boot order this image depends on is implicit.</p><p class="hint">Add an explicit [pri=N] (or [pri=Nf] for FIFO).</p><pre>  19  [+script] .script = {
+  20      display_msg "telemetry node booting"
+<span class="hit">  21      slogger2 &amp;</span>
+  22  
+  23      [pri=11] devc-ser8250 -u1 0x3f8,4 -u2 0x2f8,3 &amp;</pre><div class="rule">Rule BL1024 · Process launched without an explicit priority · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html">QNX SDP 8.0 reference</a></div></article>
+<article class="finding warning"><div class="top"><span class="msg">waitfor /dev/ser3: nothing in this image publishes that path</span><span class="badge warning">warning</span></div><div class="loc">samples/field-bug/telemetry.build:26</div><p class="detail">waitfor suspends the script for at most 5.0 s (the default is 5.0 s) waiting for a path that nothing in this image publishes.</p><p class="hint">Start the driver that publishes it, or drop the wait.</p><pre>  24      [pri=15] gps-bridge -d /dev/ser2 &amp;
+  25  
+<span class="hit">  26      waitfor /dev/ser3 5</span>
+  27      [pri=12 cpu=3] counters-service &amp;
+  28      [pri=10] devc-con -n2</pre><div class="rule">Rule BL1021 · waitfor target has no publisher · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_script.html">QNX SDP 8.0 reference</a></div></article>
+<article class="finding warning"><div class="top"><span class="msg">counters-service is bound to cpu 3 but the image uses at most 2 core(s)</span><span class="badge warning">warning</span></div><div class="loc">samples/field-bug/telemetry.build:27</div><p class="detail">The process manager warns at boot and launches it without a runmask.</p><p class="hint">Use 0-1 or remove the [cpu=] modifier.</p><pre>  25  
+  26      waitfor /dev/ser3 5
+<span class="hit">  27      [pri=12 cpu=3] counters-service &amp;</span>
+  28      [pri=10] devc-con -n2
+  29  }</pre><div class="rule">Rule BL1026 · CPU affinity names a core that may not exist · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_script.html">QNX SDP 8.0 reference</a></div></article>
+<article class="finding info"><div class="top"><span class="msg">Image is mounted under /proc/boot</span><span class="badge info">info</span></div><div class="loc">samples/field-bug/telemetry.build:1</div><p class="detail">The documentation notes that /proc is always mounted first and always searched first, so every lookup under this prefix pays for it on larger systems.</p><p class="hint">Consider [prefix=""] [mount="/ifs"] and PATH=/ifs.</p><pre><span class="hit">   1  # QNX SDP 8.0 - field unit image with the boot bugs BootLens was written for</span>
+   2  #
+   3  # Ported from an older product line: the kernel name, the serial driver launch</pre><div class="rule">Rule BL1038 · Image mounted under /proc/boot · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html">QNX SDP 8.0 reference</a></div></article>
+
+<h2>Modelled timeline</h2>
+<table><thead><tr><th>#</th><th>start</th><th>end</th><th>command</th><th>mode</th></tr></thead>
+<tbody><tr><td class='mono'>0</td><td class='mono'>0.01</td><td class='mono'>0.01</td><td class='mono'>display_msg "telemetry node booting"</td><td>foreground</td></tr><tr><td class='mono'>1</td><td class='mono'>0.01</td><td class='mono'>0.01</td><td class='mono'>slogger2 &amp;</td><td>background</td></tr><tr><td class='mono'>2</td><td class='mono'>0.01</td><td class='mono'>0.03</td><td class='mono'>[pri=11] devc-ser8250 -u1 0x3f8,4 -u2 0x2f8,3 &amp;</td><td>background</td></tr><tr><td class='mono'>3</td><td class='mono'>0.03</td><td class='mono'>0.04</td><td class='mono'>[pri=15] gps-bridge -d /dev/ser2 &amp;</td><td>background</td></tr><tr><td class='mono'>4</td><td class='mono'>5.04</td><td class='mono'>5.04</td><td class='mono'>waitfor /dev/ser3 5</td><td>foreground <span class='stall'>+5.0s stall: never published</span></td></tr><tr><td class='mono'>5</td><td class='mono'>5.04</td><td class='mono'>5.04</td><td class='mono'>[pri=12 cpu=3] counters-service &amp;</td><td>background</td></tr><tr><td class='mono'>6</td><td class='mono'>5.04</td><td class='mono'>5.04</td><td class='mono'>[pri=10] devc-con -n2</td><td>foreground</td></tr></tbody></table>
+<p class="sub">Times come from documented script semantics (waitfor/reopen timing, priority-10
+script thread) plus the latencies in the policy file. This is a model for comparing designs, not
+a measurement from the target.</p>
+
+<h2>Image contents (first 40)</h2>
+<table><thead><tr><th>target</th><th>kind</th><th>line</th></tr></thead>
+<tbody><tr><td class='mono'>/proc/boot/.boot</td><td>inline</td><td class='mono'>12</td></tr><tr><td class='mono'>/proc/boot/.script</td><td>inline</td><td class='mono'>19</td></tr><tr><td class='mono'>/proc/boot/slogger2</td><td>file</td><td class='mono'>31</td></tr><tr><td class='mono'>/proc/boot/devc-ser8250</td><td>file</td><td class='mono'>32</td></tr><tr><td class='mono'>/proc/boot/gps-bridge</td><td>file</td><td class='mono'>33</td></tr><tr><td class='mono'>/proc/boot/counters-service</td><td>file</td><td class='mono'>34</td></tr><tr><td class='mono'>/proc/boot/devc-con</td><td>file</td><td class='mono'>35</td></tr><tr><td class='mono'>/proc/boot/libc.so</td><td>file</td><td class='mono'>36</td></tr><tr><td class='mono'>/proc/boot/libm.so</td><td>file</td><td class='mono'>37</td></tr></tbody></table>
+
+<footer>
+Generated by BootLens 1.0.0 · 8 finding(s).
+References: <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_bootstrap.html">buildfiles/nto_bootstrap.html</a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_script.html">buildfiles/nto_script.html</a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_sysconf.html">buildfiles/nto_sysconf.html</a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html">m/mkifs.html</a>
+</footer>
+</main></body></html>
